@@ -1,0 +1,15 @@
+{
+  "status": "completed",
+  "user_request": "Deploy the latest build to production",
+  "email_sent": true,
+  "created_at": "2026-05-16T18:59:41.268667",
+  "request_node_completed_at": "2026-05-16T18:59:41.340960",
+  "last_node": "execute_node",
+  "approve_url": "http://localhost:8014/api/admin/approve/e2d80aad-09ff-4850-92ad-9524f77db252",
+  "reject_url": "http://localhost:8014/api/admin/reject/e2d80aad-09ff-4850-92ad-9524f77db252",
+  "thread_id": "e2d80aad-09ff-4850-92ad-9524f77db252",
+  "snapshot_updated_at": "2026-05-16T19:01:28.495209",
+  "admin_note": "Approved \u2705",
+  "execution_result": "Task executed successfully!\n\n  Request : Deploy the latest build to production\n  Approved: Approved \u2705\n  Node    : execute_node\n  Time    : 2026-05-16T19:01:28.495209",
+  "completed_at": "2026-05-16T19:01:28.495209"
+}

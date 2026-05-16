@@ -1,0 +1,14 @@
+{
+  "status": "rejected",
+  "user_request": "Deploy the latest build to production",
+  "email_sent": true,
+  "created_at": "2026-05-16T19:02:32.186493",
+  "request_node_completed_at": "2026-05-16T19:02:32.193497",
+  "last_node": "execute_node",
+  "approve_url": "http://localhost:8014/api/admin/approve/f2ce2d5c-009f-4a46-9b3f-c83a4b2b04de",
+  "reject_url": "http://localhost:8014/api/admin/reject/f2ce2d5c-009f-4a46-9b3f-c83a4b2b04de",
+  "thread_id": "f2ce2d5c-009f-4a46-9b3f-c83a4b2b04de",
+  "snapshot_updated_at": "2026-05-16T19:03:50.098053",
+  "admin_note": "Rejected \u274c",
+  "rejected_at": "2026-05-16T19:03:50.097062"
+}

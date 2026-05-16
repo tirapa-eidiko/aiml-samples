@@ -1,0 +1,685 @@
+SUPERVISOR AGENT + DYNAMIC ROUTING SYSTEM
+Visual Architecture & Execution Flow
+==============================================================================
+
+HIGH-LEVEL ARCHITECTURE
+==============================================================================
+
+                         USER INPUT
+                            |
+                            v
+                   ┌─────────────────┐
+                   │  MASTER FLOW    │
+                   └────────┬────────┘
+                            |
+                            v
+                   ┌─────────────────┐
+                   │   SUPERVISOR    │
+                   │     AGENT       │
+                   │                 │
+                   │  Classifies     │
+                   │  Query Type     │
+                   └────────┬────────┘
+                            |
+           (Classification Result)
+                            |
+        ┌───────────────────┼───────────────────┐
+        |                   |                   |
+    Financial?         Entertainment?      Travel?
+        |                   |                   |
+        v                   v                   v
+    ┌─────────┐        ┌─────────┐        ┌─────────┐
+    │Financial │       │Entertain│        │ Travel  │
+    │ Agent   │       │ment     │        │ Agent   │
+    │         │       │ Agent   │        │         │
+    │[State] │       │[State]  │        │[State]  │
+    │[LLM]   │       │[LLM]    │        │[LLM]    │
+    │[Tools] │       │[Tools]  │        │[Tools]  │
+    └────┬────┘       └────┬────┘        └────┬────┘
+         |                 |                   |
+         └─────────────────┼───────────────────┘
+                           |
+                           v
+                    FINAL RESPONSE
+
+
+DETAILED COMPONENT BREAKDOWN
+==============================================================================
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                        SUPERVISOR AGENT                                 │
+├──────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  Role: Query Classifier & Router                                        │
+│  Input: User Query String                                               │
+│  Output: Classification JSON                                            │
+│                                                                          │
+│  Function:                                                               │
+│    def supervise_and_classify(user_query: str) -> dict:                │
+│        ├─ LLM reads user query                                         │
+│        ├─ Analyzes query content                                       │
+│        ├─ Classifies into category:                                    │
+│        │   ├─ "financial"     (money, transfer, balance, payment)      │
+│        │   ├─ "entertainment" (movies, shows, music, recommendations)  │
+│        │   ├─ "travel"        (flights, hotels, trip planning)         │
+│        │   ├─ "health"        (fitness, nutrition, exercise)           │
+│        │   └─ "unknown"       (doesn't match any category)             │
+│        └─ Returns: {                                                    │
+│             "category": "financial",                                    │
+│             "confidence": 0.95,                                         │
+│             "reasoning": "Query about money transfer"                   │
+│           }                                                              │
+│                                                                          │
+│  System Prompt:                                                         │
+│    "You are a SUPERVISOR Agent that routes user queries to             │
+│     specialist agents. Classify into ONE category..."                  │
+│                                                                          │
+│  LLM: ChatOpenAI(temperature=0.7)                                       │
+│  Temperature: 0.7 (balanced reasoning)                                  │
+│                                                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                      FINANCIAL AGENT                                     │
+├──────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  FinancialState (TypedDict):                                            │
+│    ├─ user_query: str          (Input from master)                      │
+│    ├─ agent_type: str          ("financial")                            │
+│    ├─ financial_result: dict   (Tool execution output)                  │
+│    └─ final_response: str      (Generated response)                     │
+│                                                                          │
+│  StateGraph:                                                             │
+│    START → financial_agent_node → END                                  │
+│                                                                          │
+│  LLM: ChatOpenAI(temperature=0.5)                                       │
+│  Temperature: 0.5 (strict, careful with money)                          │
+│                                                                          │
+│  System Prompt:                                                         │
+│    "You are FINANCIAL Agent. Help with money transfers,                │
+│     balance checks, and transaction history. Be precise..."            │
+│                                                                          │
+│  Tools:                                                                  │
+│    ├─ transfer_money(from_account, to_account, amount, currency)       │
+│    │   └─ Transfers money between accounts                             │
+│    │                                                                     │
+│    ├─ check_balance(account)                                            │
+│    │   └─ Returns account balance                                       │
+│    │                                                                     │
+│    └─ get_transaction_history(account, days)                            │
+│        └─ Returns recent transactions                                   │
+│                                                                          │
+│  Example Flow:                                                          │
+│    Input: "Transfer 1000 USD from ACC001 to ACC002"                    │
+│      ↓                                                                   │
+│    LLM: "I need to transfer money"                                     │
+│      ↓                                                                   │
+│    Calls: transfer_money("ACC001", "ACC002", 1000, "USD")              │
+│      ↓                                                                   │
+│    Tool: Returns {status: SUCCESS, tx_id: TX123}                       │
+│      ↓                                                                   │
+│    Output: "Transferred 1000 USD successfully"                         │
+│                                                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                   ENTERTAINMENT AGENT                                    │
+├──────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  EntertainmentState (TypedDict):                                        │
+│    ├─ user_query: str              (Input from master)                  │
+│    ├─ agent_type: str              ("entertainment")                    │
+│    ├─ entertainment_result: dict   (Tool execution output)              │
+│    └─ final_response: str          (Generated response)                 │
+│                                                                          │
+│  StateGraph:                                                             │
+│    START → entertainment_agent_node → END                              │
+│                                                                          │
+│  LLM: ChatOpenAI(temperature=0.7)                                       │
+│  Temperature: 0.7 (creative, engaging)                                  │
+│                                                                          │
+│  System Prompt:                                                         │
+│    "You are ENTERTAINMENT Agent. Help with movies, shows,             │
+│     ratings, and recommendations. Be engaging..."                      │
+│                                                                          │
+│  Tools:                                                                  │
+│    ├─ search_movies(query, genre)                                       │
+│    │   └─ Searches for movies by title or genre                        │
+│    │                                                                     │
+│    ├─ get_movie_details(movie_title)                                    │
+│    │   └─ Gets detailed info (cast, plot, reviews)                     │
+│    │                                                                     │
+│    └─ get_recommendations(genre, rating_min)                            │
+│        └─ Recommends movies by genre                                    │
+│                                                                          │
+│  Example Flow:                                                          │
+│    Input: "Recommend sci-fi movies"                                    │
+│      ↓                                                                   │
+│    LLM: "User wants sci-fi recommendations"                            │
+│      ↓                                                                   │
+│    Calls: get_recommendations(genre="Sci-Fi")                          │
+│      ↓                                                                   │
+│    Tool: Returns [Inception, Avatar, Dune]                            │
+│      ↓                                                                   │
+│    Output: "Great sci-fi movies: Inception, Avatar, Dune..."          │
+│                                                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                       TRAVEL AGENT                                       │
+├──────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  TravelState (TypedDict):                                               │
+│    ├─ user_query: str        (Input from master)                        │
+│    ├─ agent_type: str        ("travel")                                 │
+│    ├─ travel_result: dict    (Tool execution output)                    │
+│    └─ final_response: str    (Generated response)                       │
+│                                                                          │
+│  StateGraph:                                                             │
+│    START → travel_agent_node → END                                     │
+│                                                                          │
+│  LLM: ChatOpenAI(temperature=0.6)                                       │
+│  Temperature: 0.6 (balanced, informative)                               │
+│                                                                          │
+│  System Prompt:                                                         │
+│    "You are TRAVEL Agent. Help with flights, hotels,                  │
+│     and trip planning. Be helpful..."                                  │
+│                                                                          │
+│  Tools:                                                                  │
+│    ├─ search_flights(departure, destination, date)                      │
+│    │   └─ Searches available flights                                    │
+│    │                                                                     │
+│    ├─ search_hotels(destination, checkin, checkout, guests)             │
+│    │   └─ Searches available hotels                                     │
+│    │                                                                     │
+│    └─ plan_itinerary(destination, duration_days)                        │
+│        └─ Creates a day-by-day itinerary                               │
+│                                                                          │
+│  Example Flow:                                                          │
+│    Input: "Plan a trip to Paris for 5 days"                           │
+│      ↓                                                                   │
+│    LLM: "User wants trip planning for Paris"                           │
+│      ↓                                                                   │
+│    Calls: search_flights(...), search_hotels(...),                     │
+│            plan_itinerary("Paris", 5)                                   │
+│      ↓                                                                   │
+│    Tools: Return flight options, hotel options, itinerary               │
+│      ↓                                                                   │
+│    Output: "Here's your Paris trip plan: Flights, Hotels,             │
+│             Itinerary..."                                               │
+│                                                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────┐
+│                        HEALTH AGENT                                      │
+├──────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  HealthState (TypedDict):                                               │
+│    ├─ user_query: str        (Input from master)                        │
+│    ├─ agent_type: str        ("health")                                 │
+│    ├─ health_result: dict    (Tool execution output)                    │
+│    └─ final_response: str    (Generated response)                       │
+│                                                                          │
+│  StateGraph:                                                             │
+│    START → health_agent_node → END                                     │
+│                                                                          │
+│  LLM: ChatOpenAI(temperature=0.6)                                       │
+│  Temperature: 0.6 (balanced, factual)                                   │
+│                                                                          │
+│  System Prompt:                                                         │
+│    "You are HEALTH Agent. Help with fitness, nutrition,               │
+│     and health advice. Be science-based..."                            │
+│                                                                          │
+│  Tools:                                                                  │
+│    ├─ get_fitness_plan(goal, level)                                     │
+│    │   └─ Creates fitness plan (lose weight, build muscle)             │
+│    │                                                                     │
+│    ├─ get_nutrition_advice(goal, dietary_restriction)                   │
+│    │   └─ Provides nutrition guidance                                   │
+│    │                                                                     │
+│    └─ get_health_tips(topic)                                            │
+│        └─ Provides general health tips                                  │
+│                                                                          │
+│  Example Flow:                                                          │
+│    Input: "Create a fitness plan to lose weight"                       │
+│      ↓                                                                   │
+│    LLM: "User wants weight loss fitness plan"                          │
+│      ↓                                                                   │
+│    Calls: get_fitness_plan(goal="lose weight", level="beginner")       │
+│      ↓                                                                   │
+│    Tool: Returns 12-week plan with exercises                           │
+│      ↓                                                                   │
+│    Output: "Here's your fitness plan: 12 weeks, 5 days..."            │
+│                                                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+
+
+EXECUTION FLOW: QUERY ROUTING
+==============================================================================
+
+SCENARIO 1: Financial Query
+──────────────────────────
+
+User Input:
+    "Transfer 1000 USD from ACC001 to ACC002"
+    
+    │
+    v
+    
+[SUPERVISOR Classification]
+    LLM analyzes: "transfer", "USD", "ACC001", "ACC002"
+    Category: FINANCIAL
+    Confidence: 0.98
+    Reasoning: "Clear financial transfer request"
+    
+    │
+    v
+    
+[ROUTING DECISION]
+    if category == "financial":
+        route → FINANCIAL_APP
+    
+    │
+    v
+    
+[FINANCIAL AGENT EXECUTES]
+    Input: {
+        "user_query": "Transfer 1000 USD from ACC001 to ACC002",
+        "agent_type": "financial",
+        "financial_result": {},
+        "final_response": ""
+    }
+    
+    LLM reads query
+    LLM thinks: "I need to call transfer_money"
+    LLM calls: transfer_money(
+        from_account="ACC001",
+        to_account="ACC002",
+        amount=1000,
+        currency="USD"
+    )
+    
+    Tool returns: {
+        "status": "SUCCESS",
+        "tx_id": "TX1715502640000",
+        "amount": 1000,
+        "currency": "USD",
+        "timestamp": "2026-05-12T10:30:45"
+    }
+    
+    LLM generates response: "Successfully transferred 1000 USD from 
+    ACC001 to ACC002. Transaction ID: TX1715502640000"
+    
+    │
+    v
+    
+[FINAL OUTPUT]
+    Classification: financial (98% confidence)
+    Agent: FINANCIAL
+    Tool Used: transfer_money
+    Result: SUCCESS
+    Response: "Successfully transferred 1000 USD..."
+
+
+SCENARIO 2: Entertainment Query
+──────────────────────────────
+
+User Input:
+    "What are the best sci-fi movies?"
+    
+    │
+    v
+    
+[SUPERVISOR Classification]
+    LLM analyzes: "best", "sci-fi", "movies"
+    Category: ENTERTAINMENT
+    Confidence: 0.96
+    Reasoning: "Query about movie recommendations"
+    
+    │
+    v
+    
+[ROUTING DECISION]
+    if category == "entertainment":
+        route → ENTERTAINMENT_APP
+    
+    │
+    v
+    
+[ENTERTAINMENT AGENT EXECUTES]
+    Input: {
+        "user_query": "What are the best sci-fi movies?",
+        "agent_type": "entertainment",
+        "entertainment_result": {},
+        "final_response": ""
+    }
+    
+    LLM reads query
+    LLM thinks: "User wants sci-fi movie recommendations"
+    LLM calls: get_recommendations(
+        genre="Sci-Fi",
+        rating_min=7.0
+    )
+    
+    Tool returns: {
+        "genre": "Sci-Fi",
+        "movies": [
+            {"title": "Inception", "rating": 8.8},
+            {"title": "Avatar", "rating": 7.9},
+            {"title": "Dune", "rating": 8.0}
+        ]
+    }
+    
+    LLM generates response: "Here are the best sci-fi movies: 
+    1. Inception (8.8/10), 2. Avatar (7.9/10), 3. Dune (8.0/10)"
+    
+    │
+    v
+    
+[FINAL OUTPUT]
+    Classification: entertainment (96% confidence)
+    Agent: ENTERTAINMENT
+    Tool Used: get_recommendations
+    Result: 3 movies recommended
+    Response: "Here are the best sci-fi movies..."
+
+
+SCENARIO 3: Travel Query
+──────────────────────
+
+User Input:
+    "Plan a trip to Paris for 5 days"
+    
+    │
+    v
+    
+[SUPERVISOR Classification]
+    LLM analyzes: "trip", "Paris", "5 days"
+    Category: TRAVEL
+    Confidence: 0.88
+    Reasoning: "Trip planning request"
+    
+    │
+    v
+    
+[ROUTING DECISION]
+    if category == "travel":
+        route → TRAVEL_APP
+    
+    │
+    v
+    
+[TRAVEL AGENT EXECUTES]
+    Input: {
+        "user_query": "Plan a trip to Paris for 5 days",
+        "agent_type": "travel",
+        "travel_result": {},
+        "final_response": ""
+    }
+    
+    LLM reads query
+    LLM thinks: "User wants Paris trip plan for 5 days"
+    LLM calls multiple tools:
+        - plan_itinerary("Paris", 5)
+        - search_flights("NYC", "Paris", "2026-06-01")
+        - search_hotels("Paris", "2026-06-01", "2026-06-06", 1)
+    
+    Tools return: flights, hotels, itinerary
+    
+    LLM generates: "Here's your Paris trip plan:
+    Day 1: Arrive
+    Day 2: Visit Eiffel Tower
+    Day 3: Louvre Museum
+    Day 4: Seine Cruise
+    Day 5: Depart
+    Flights: Multiple options available
+    Hotels: 3-5 star options available"
+    
+    │
+    v
+    
+[FINAL OUTPUT]
+    Classification: travel (88% confidence)
+    Agent: TRAVEL
+    Tools Used: plan_itinerary, search_flights, search_hotels
+    Result: Complete trip plan
+    Response: "Here's your Paris trip plan..."
+
+
+SCENARIO 4: Unknown Query
+───────────────────────
+
+User Input:
+    "What is 2+2?"
+    
+    │
+    v
+    
+[SUPERVISOR Classification]
+    LLM analyzes: "2+2", math question
+    Category: UNKNOWN
+    Confidence: 0.5
+    Reasoning: "Doesn't fit financial, entertainment, travel, or health"
+    
+    │
+    v
+    
+[ROUTING DECISION]
+    if category == "unknown":
+        return → "Query doesn't match any category"
+    
+    │
+    v
+    
+[FINAL OUTPUT]
+    Classification: unknown (50% confidence)
+    Agent: NONE
+    Response: "Sorry, I couldn't classify your query. Please ask about
+             finances, entertainment, travel, or health."
+
+
+COMPONENT INTERACTION DIAGRAM
+==============================================================================
+
+    User Query
+        │
+        ├─────────────────────────────────┐
+        │                                 │
+        v                                 │
+    Master Orchestrator                   │
+        │                                 │
+        ├─────────────────────────────────┤
+        │                                 │
+        v                                 │
+    Supervisor LLM (Classify)              │
+        │                                 │
+        ├─── Classification Result        │
+        │    {category, confidence}       │
+        │                                 │
+        v                                 │
+    Router Logic                          │
+        │                                 │
+        ├─ if financial → Financial App   │
+        ├─ if entertainment → Entertainment App
+        ├─ if travel → Travel App         │
+        ├─ if health → Health App         │
+        └─ else → Unknown Response        │
+        │                                 │
+        v                                 │
+    Specialist Agent Selected              │
+        │                                 │
+        ├─ Load StateGraph                │
+        ├─ Load Agent LLM                 │
+        ├─ Load Tools                     │
+        ├─ Execute Agent Node             │
+        │                                 │
+        v                                 │
+    Agent LLM Decision                     │
+        │                                 │
+        ├─ Analyze user query             │
+        ├─ Decide which tool(s) to use    │
+        ├─ Call appropriate tool(s)       │
+        │                                 │
+        v                                 │
+    Tool Execution                        │
+        │                                 │
+        ├─ Execute business logic         │
+        ├─ Return result                  │
+        │                                 │
+        v                                 │
+    Agent LLM Response Generation          │
+        │                                 │
+        ├─ Read tool result               │
+        ├─ Generate human-friendly response
+        │                                 │
+        v                                 │
+    Return to Master Orchestrator ────────┘
+        │
+        v
+    Final Response to User
+
+
+STATE FLOW EXAMPLE
+==============================================================================
+
+Financial Agent State Flow:
+
+[Initial State]
+{
+    "user_query": "Transfer 1000 USD from ACC001 to ACC002",
+    "agent_type": "financial",
+    "financial_result": {},
+    "final_response": ""
+}
+
+         │
+         v (LLM decision)
+         
+[After Tool Call]
+{
+    "user_query": "Transfer 1000 USD from ACC001 to ACC002",
+    "agent_type": "financial",
+    "financial_result": {
+        "status": "SUCCESS",
+        "tx_id": "TX1715502640000",
+        "amount": 1000,
+        "currency": "USD",
+        "timestamp": "2026-05-12T10:30:45"
+    },
+    "final_response": "Successfully transferred 1000 USD from ACC001 to ACC002. Transaction ID: TX1715502640000"
+}
+
+         │
+         v (Return to Master)
+         
+[Final Output]
+{
+    "user_query": "Transfer 1000 USD from ACC001 to ACC002",
+    "supervisor_classification": {
+        "category": "financial",
+        "confidence": 0.98,
+        "reasoning": "Clear financial transfer request"
+    },
+    "selected_agent": "FINANCIAL",
+    "agent_result": {...},
+    "final_response": "Successfully transferred 1000 USD..."
+}
+
+
+KEY DIFFERENCES: SEQUENTIAL vs SUPERVISED ROUTING
+==============================================================================
+
+SEQUENTIAL MULTI-AGENT (What you built before):
+    
+    Input → Validator → Processor → Notifier → Output
+             (Agent1)    (Agent2)   (Agent3)
+    
+    Problem: Must follow sequence, can't skip agents
+    Use case: Fixed workflow (validation → processing → notification)
+
+SUPERVISOR ROUTING (What you have now):
+
+    Input → Supervisor → Decision → Selected Agent → Output
+                ↓
+        [financial → Financial Agent]
+        [entertainment → Entertainment Agent]
+        [travel → Travel Agent]
+        [health → Health Agent]
+        [unknown → Default response]
+    
+    Benefit: Flexible routing based on query type
+    Use case: Dynamic requests (could be any category)
+
+
+WHEN TO USE WHICH ARCHITECTURE
+==============================================================================
+
+Use SEQUENTIAL Multi-Agent when:
+    ✓ Workflow is fixed (step 1 → step 2 → step 3)
+    ✓ All tasks must be done in order
+    ✓ Previous step's output feeds into next step
+    Examples:
+        - Payment validation → processing → notification
+        - Data extraction → transformation → loading
+        - Content creation → review → publication
+
+Use SUPERVISOR ROUTING when:
+    ✓ Different query types need different agents
+    ✓ Only ONE agent should handle each request
+    ✓ Workflow varies based on query
+    Examples:
+        - Customer service (routes to different departments)
+        - Question answering (routes to specialist agents)
+        - API gateway (routes to appropriate service)
+        - Your financial/entertainment/travel system
+
+Use BOTH when:
+    ✓ First use Supervisor to route to appropriate agent
+    ✓ Then within that agent, use sequential workflow
+    Example:
+        Supervisor routes to Financial Agent
+        → Financial Agent has: Validator → Processor → Notifier
+
+
+HOW TO RUN
+==============================================================================
+
+Step 1: Install dependencies
+    pip install langchain langchain-openai langgraph python-dotenv
+
+Step 2: Create .env file
+    OPENAI_API_KEY=sk-proj-your-key-here
+
+Step 3: Run the system
+    python supervisor_dynamic_routing.py
+
+Step 4: Check output
+    Console shows:
+        - Query classification
+        - Routing decision  
+        - Agent response
+        - Tool execution
+
+Step 5: Review audit trail
+    cat supervisor_agents_audit.json
+    cat supervisor_agents.log
+
+==============================================================================
+SUMMARY
+==============================================================================
+
+You now have a PRODUCTION-READY supervisor routing system with:
+
+✓ Intelligent query classification
+✓ Dynamic routing to specialists
+✓ 4 specialized agents (Financial, Entertainment, Travel, Health)
+✓ Each with own StateGraph, LLM, tools, state
+✓ Scalable (easy to add more agents)
+✓ Complete audit trail
+✓ Full logging
+
+This is how enterprise AI systems work! 🎉

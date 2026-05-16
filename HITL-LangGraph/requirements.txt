@@ -1,0 +1,25 @@
+# ── EIDIKO AI Agent — Python Dependencies ─────────────────────────────────────
+# Install all: pip install -r requirements.txt
+
+# ── Core framework ─────────────────────────────────────────────────────────────
+fastapi>=0.111.0,<0.120.0
+uvicorn[standard]>=0.29.0,<0.35.0
+python-multipart>=0.0.9
+
+# ── LangGraph ──────────────────────────────────────────────────────────────────
+langgraph>=0.2.0,<0.3.0
+langchain>=0.2.0,<0.3.0
+langchain-core>=0.2.0,<0.3.0
+
+# ── LangGraph SQLite checkpointer (file-based HITL state persistence) ─────────
+# ⚠️  This is a SEPARATE package from langgraph — required for SqliteSaver
+# Without this, the app falls back to MemorySaver (in-memory, no disk persistence)
+langgraph-checkpoint-sqlite>=1.0.0
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0
+pydantic>=2.0.0,<3.0.0
+
+# ── LLM integration (optional — uncomment for real task execution) ─────────────
+# langchain-anthropic>=0.1.0    # Claude
+# langchain-openai>=0.1.0       # OpenAI

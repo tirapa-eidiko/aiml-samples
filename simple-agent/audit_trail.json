@@ -1,0 +1,179 @@
+[
+  {
+    "timestamp": "2026-05-12T14:35:58.130365",
+    "event_type": "STARTUP",
+    "details": {
+      "model": "gpt-3.5-turbo",
+      "tools": [
+        "calculator",
+        "get_weather"
+      ]
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:02.214158",
+    "event_type": "USER_REQUEST",
+    "details": {
+      "request": "What is 25 times 4? & weather of Hyderabad"
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:03.974963",
+    "event_type": "EXECUTING_TOOL",
+    "details": {
+      "tool": "calculator",
+      "input": {
+        "operation": "multiply",
+        "a": 25,
+        "b": 4
+      }
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:03.975468",
+    "event_type": "TOOL_CALL",
+    "details": {
+      "tool": "calculator",
+      "operation": "multiply",
+      "a": 25.0,
+      "b": 4.0
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:03.975468",
+    "event_type": "TOOL_RESULT",
+    "details": {
+      "tool": "calculator",
+      "result": 100.0
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:03.975468",
+    "event_type": "EXECUTING_TOOL",
+    "details": {
+      "tool": "get_weather",
+      "input": {
+        "city": "Hyderabad"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:03.976475",
+    "event_type": "TOOL_CALL",
+    "details": {
+      "tool": "get_weather",
+      "city": "Hyderabad"
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:03.976475",
+    "event_type": "TOOL_RESULT",
+    "details": {
+      "tool": "get_weather",
+      "city": "Hyderabad",
+      "weather": "Hot and humid, 32C"
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:05.325382",
+    "event_type": "AGENT_RESPONSE",
+    "details": {
+      "response": "25 \u00d7 4 = 100\n\nWeather in Hyderabad: Hot and humid, 32\u00b0C"
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:05.325382",
+    "event_type": "USER_REQUEST",
+    "details": {
+      "request": "What is the weather in Hyderabad, Delhi & london?"
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:07.312843",
+    "event_type": "EXECUTING_TOOL",
+    "details": {
+      "tool": "get_weather",
+      "input": {
+        "city": "Hyderabad"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:07.313843",
+    "event_type": "TOOL_CALL",
+    "details": {
+      "tool": "get_weather",
+      "city": "Hyderabad"
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:07.313843",
+    "event_type": "TOOL_RESULT",
+    "details": {
+      "tool": "get_weather",
+      "city": "Hyderabad",
+      "weather": "Hot and humid, 32C"
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:07.314842",
+    "event_type": "EXECUTING_TOOL",
+    "details": {
+      "tool": "get_weather",
+      "input": {
+        "city": "Delhi"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:07.315845",
+    "event_type": "TOOL_CALL",
+    "details": {
+      "tool": "get_weather",
+      "city": "Delhi"
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:07.315845",
+    "event_type": "TOOL_RESULT",
+    "details": {
+      "tool": "get_weather",
+      "city": "Delhi",
+      "weather": "Sunny, 28C"
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:07.315845",
+    "event_type": "EXECUTING_TOOL",
+    "details": {
+      "tool": "get_weather",
+      "input": {
+        "city": "london"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:07.316843",
+    "event_type": "TOOL_CALL",
+    "details": {
+      "tool": "get_weather",
+      "city": "london"
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:07.316843",
+    "event_type": "TOOL_RESULT",
+    "details": {
+      "tool": "get_weather",
+      "city": "london",
+      "weather": "Cloudy, 15C"
+    }
+  },
+  {
+    "timestamp": "2026-05-12T14:36:29.456529",
+    "event_type": "AGENT_RESPONSE",
+    "details": {
+      "response": "Here\u2019s the weather right now:\n\n- Hyderabad: Hot and humid, 32\u00b0C\n- Delhi: Sunny, 28\u00b0C\n- London: Cloudy, 15\u00b0C"
+    }
+  }
+]

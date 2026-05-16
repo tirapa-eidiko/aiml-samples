@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIDIKO AI Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Reset & vars ────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #060c18;
+      --surface:   #0d1826;
+      --surface2:  #132035;
+      --border:    #1e3050;
+      --accent:    #00c8ff;
+      --accent2:   #0074d9;
+      --success:   #22d46a;
+      --warning:   #f5a623;
+      --danger:    #ff4757;
+      --text:      #dce8ff;
+      --muted:     #5d7a99;
+      --glow:      0 0 18px rgba(0,200,255,.28);
+      --radius:    12px;
+      --mono:      'JetBrains Mono', monospace;
+      --sans:      'Inter', sans-serif;
+      --brand:     'Orbitron', sans-serif;
+    }
+
+    html, body { height: 100%; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Grid noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,200,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,200,255,.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Header ──────────────────────────────────────────── */
+    header {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      height: 62px;
+      background: linear-gradient(90deg, #060c18 0%, #0d2040 60%, #060c18 100%);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 30px rgba(0,200,255,.08);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      box-shadow: var(--glow);
+    }
+    .logo-text {
+      font-family: var(--brand);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      background: linear-gradient(90deg, #fff 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .logo-sub { font-size: 10px; color: var(--muted); letter-spacing: 2px; font-family: var(--mono); }
+
+    .nav-tabs { display: flex; gap: 4px; }
+    .nav-tab {
+      padding: 6px 18px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all .2s;
+      color: var(--muted);
+      font-family: var(--mono);
+      letter-spacing: .5px;
+    }
+    .nav-tab:hover    { color: var(--accent); border-color: var(--border); }
+    .nav-tab.active   { color: var(--accent); background: rgba(0,200,255,.08); border-color: var(--accent); }
+
+    .status-bar { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); font-family: var(--mono); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+    /* ── Layout ──────────────────────────────────────────── */
+    .app {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+    .panel { display: none; flex: 1; flex-direction: column; height: 100%; overflow: hidden; }
+    .panel.active { display: flex; }
+
+    /* ── Chat panel ──────────────────────────────────────── */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-track { background: transparent; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    /* Welcome screen */
+    .welcome {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      opacity: .9;
+      text-align: center;
+    }
+    .welcome-icon { font-size: 56px; filter: drop-shadow(0 0 20px rgba(0,200,255,.4)); }
+    .welcome h2 { font-family: var(--brand); font-size: 24px; letter-spacing: 3px; color: var(--accent); }
+    .welcome p { color: var(--muted); max-width: 420px; font-size: 14px; line-height: 1.7; }
+    .welcome-chips { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+    .chip {
+      padding: 8px 16px; border-radius: 20px;
+      background: var(--surface2); border: 1px solid var(--border);
+      font-size: 13px; cursor: pointer; transition: all .2s; color: var(--text);
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,200,255,.06); }
+
+    /* Message bubbles */
+    .msg { display: flex; gap: 10px; max-width: 800px; animation: fadeIn .3s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+    .msg.bot  { align-self: flex-start; }
+
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    .avatar.user { background: linear-gradient(135deg, #2563eb, #7c3aed); }
+    .avatar.bot  { background: linear-gradient(135deg, var(--accent2), var(--accent)); box-shadow: 0 0 10px rgba(0,200,255,.3); }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 620px;
+      word-break: break-word;
+    }
+    .msg.user .bubble {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      border: 1px solid rgba(96,165,250,.3);
+      border-bottom-right-radius: 4px;
+    }
+    .msg.bot .bubble {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      white-space: pre-wrap;
+    }
+
+    /* Status badges inside bubbles */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 12px; font-size: 11px; font-family: var(--mono);
+      margin-top: 8px;
+    }
+    .badge.waiting  { background: rgba(245,166,35,.12); color: var(--warning); border: 1px solid rgba(245,166,35,.3); }
+    .badge.approved { background: rgba(34,212,106,.12); color: var(--success); border: 1px solid rgba(34,212,106,.3); }
+    .badge.rejected { background: rgba(255,71,87,.12);  color: var(--danger);  border: 1px solid rgba(255,71,87,.3); }
+    .badge.completed{ background: rgba(0,200,255,.12);  color: var(--accent);  border: 1px solid rgba(0,200,255,.3); }
+
+    .thread-id {
+      font-family: var(--mono); font-size: 10px; color: var(--muted);
+      margin-top: 5px; letter-spacing: .5px;
+    }
+
+    /* Typing indicator */
+    .typing { display: flex; gap: 5px; padding: 4px 0; }
+    .typing span {
+      width: 7px; height: 7px; background: var(--muted); border-radius: 50%;
+      animation: bounce .8s infinite;
+    }
+    .typing span:nth-child(2) { animation-delay: .15s; }
+    .typing span:nth-child(3) { animation-delay: .3s; }
+    @keyframes bounce { 0%,80%,100%{transform:scale(.8)} 40%{transform:scale(1.2)} }
+
+    /* ── Input bar ───────────────────────────────────────── */
+    .input-bar {
+      padding: 16px 32px 20px;
+      border-top: 1px solid var(--border);
+      background: linear-gradient(0deg, #070d1a 0%, transparent 100%);
+    }
+    .input-wrap {
+      display: flex; gap: 10px; align-items: flex-end;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      transition: border-color .2s;
+    }
+    .input-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0,200,255,.12); }
+
+    textarea {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text); font-family: var(--sans); font-size: 14px;
+      resize: none; min-height: 22px; max-height: 120px; line-height: 1.5;
+    }
+    textarea::placeholder { color: var(--muted); }
+
+    .send-btn {
+      width: 36px; height: 36px; border-radius: 8px; border: none;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #fff; cursor: pointer; font-size: 17px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all .2s; flex-shrink: 0;
+    }
+    .send-btn:hover:not(:disabled) { transform: scale(1.06); box-shadow: var(--glow); }
+    .send-btn:disabled { opacity: .35; cursor: not-allowed; transform: none; }
+
+    .input-hint { font-size: 11px; color: var(--muted); margin-top: 7px; font-family: var(--mono); }
+
+    /* ── Admin panel ─────────────────────────────────────── */
+    .admin-panel {
+      padding: 24px 32px;
+      overflow-y: auto;
+      gap: 20px;
+    }
+    .admin-panel::-webkit-scrollbar { width: 4px; }
+    .admin-panel::-webkit-scrollbar-thumb { background: var(--border); }
+
+    .section-title {
+      font-family: var(--brand); font-size: 11px; letter-spacing: 3px;
+      color: var(--muted); text-transform: uppercase; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-title::after { content:''; flex:1; height:1px; background: var(--border); }
+
+    .request-card {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px 20px;
+      margin-bottom: 12px; transition: border-color .2s;
+    }
+    .request-card:hover { border-color: var(--accent); }
+
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .card-id { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+    .card-time { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+    .card-request {
+      font-size: 14px; color: var(--text);
+      background: rgba(0,200,255,.04); border-left: 3px solid var(--accent);
+      padding: 8px 12px; border-radius: 4px; margin-bottom: 14px;
+    }
+
+    .card-actions { display: flex; gap: 10px; align-items: center; }
+    .note-input {
+      flex: 1; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; color: var(--text); font-size: 13px;
+      font-family: var(--sans); outline: none; transition: border-color .2s;
+    }
+    .note-input:focus { border-color: var(--accent); }
+
+    .btn {
+      padding: 8px 18px; border-radius: 8px; border: none;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      font-family: var(--sans); transition: all .2s; white-space: nowrap;
+    }
+    .btn-approve { background: var(--success); color: #fff; }
+    .btn-reject  { background: var(--danger);  color: #fff; }
+    .btn-approve:hover { box-shadow: 0 0 14px rgba(34,212,106,.4); transform: translateY(-1px); }
+    .btn-reject:hover  { box-shadow: 0 0 14px rgba(255,71,87,.4);  transform: translateY(-1px); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; transform: none !important; }
+
+    .empty-state {
+      text-align: center; padding: 60px 20px;
+      color: var(--muted); font-family: var(--mono); font-size: 14px;
+    }
+    .empty-state .emoji { font-size: 40px; margin-bottom: 12px; }
+
+    .stat-row { display: flex; gap: 14px; margin-bottom: 24px; }
+    .stat {
+      flex: 1; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; text-align: center;
+    }
+    .stat-val { font-family: var(--brand); font-size: 26px; color: var(--accent); }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 4px; letter-spacing: 1px; }
+
+    .refresh-btn {
+      padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); cursor: pointer;
+      font-size: 12px; font-family: var(--mono); transition: all .2s;
+    }
+    .refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Thread list at bottom of admin */
+    .thread-row {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 8px; font-size: 13px;
+    }
+    .thread-status {
+      padding: 2px 9px; border-radius: 10px; font-size: 11px; font-family: var(--mono);
+    }
+    .s-awaiting  { background: rgba(245,166,35,.15); color: var(--warning); }
+    .s-completed { background: rgba(34,212,106,.15); color: var(--success); }
+    .s-rejected  { background: rgba(255,71,87,.15);  color: var(--danger); }
+    .s-initiated { background: rgba(93,122,153,.15); color: var(--muted); }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 18px; font-size: 13px;
+      transform: translateY(80px); opacity: 0; transition: all .3s;
+      max-width: 340px;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.ok   { border-color: var(--success); color: var(--success); }
+    #toast.err  { border-color: var(--danger);  color: var(--danger); }
+    #toast.info { border-color: var(--accent);  color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────────────── -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🤖</div>
+    <div>
+      <div class="logo-text">EIDIKO</div>
+      <div class="logo-sub">AI AGENT PLATFORM</div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchTab('chat')" id="tab-chat">💬 Chat</div>
+    <div class="nav-tab" onclick="switchTab('admin')" id="tab-admin">🛡 Admin <span id="pending-badge" style="display:none;background:var(--warning);color:#000;border-radius:10px;padding:0 6px;font-size:10px;font-family:var(--mono)">0</span></div>
+  </div>
+
+  <div class="status-bar">
+    <div class="dot"></div>
+    <span>SYSTEM ONLINE</span>
+    <span style="color:var(--border)">|</span>
+    <span id="clock" style="font-size:11px"></span>
+  </div>
+</header>
+
+<!-- ── App ────────────────────────────────────────────────────── -->
+<div class="app">
+
+  <!-- Chat panel -->
+  <div class="panel active" id="panel-chat" style="flex-direction:column">
+    <div class="chat-messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">🤖</div>
+        <h2>EIDIKO AI AGENT</h2>
+        <p>Send a request and the AI agent will notify the admin for approval before executing. State is persisted to disk — safe against restarts.</p>
+        <div class="welcome-chips">
+          <div class="chip" onclick="fillInput('Generate a monthly sales report for Q1 2025')">📊 Sales Report</div>
+          <div class="chip" onclick="fillInput('Deploy the latest build to production server')">🚀 Deploy Build</div>
+          <div class="chip" onclick="fillInput('Send onboarding emails to new clients batch')">📧 Send Emails</div>
+          <div class="chip" onclick="fillInput('Archive old database records older than 2 years')">🗄 Archive Data</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-bar">
+      <div class="input-wrap">
+        <textarea id="user-input" placeholder="Describe your request... (admin approval required before execution)" rows="1"
+          onkeydown="handleKey(event)" oninput="autoGrow(this)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()" title="Send">➤</button>
+      </div>
+      <div class="input-hint">
+        ⚡ Powered by LangGraph HITL &nbsp;|&nbsp; State: SQLite + JSON snapshots &nbsp;|&nbsp; Port 8014
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin panel -->
+  <div class="panel" id="panel-admin" style="flex-direction:column">
+    <div class="admin-panel" id="admin-content">
+      <div class="stat-row" id="stat-row">
+        <div class="stat"><div class="stat-val" id="s-pending">—</div><div class="stat-label">PENDING</div></div>
+        <div class="stat"><div class="stat-val" id="s-total">—</div><div class="stat-label">TOTAL</div></div>
+        <div class="stat"><div class="stat-val" id="s-completed">—</div><div class="stat-label">COMPLETED</div></div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+        <div class="section-title" style="margin:0;flex:1">Pending Approvals</div>
+        <button class="refresh-btn" onclick="loadAdmin()">⟳ Refresh</button>
+      </div>
+      <div id="pending-list"></div>
+
+      <div class="section-title" style="margin-top:24px">All Threads</div>
+      <div id="all-list"></div>
+    </div>
+  </div>
+
+</div><!-- .app -->
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  const activeThreads = {}; // threadId → {status, polling}
+
+  // ── Clock ──────────────────────────────────────────────────────────────────
+  function tick() {
+    document.getElementById('clock').textContent =
+      new Date().toLocaleTimeString('en-IN', {hour12:false});
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ── Tab switch ─────────────────────────────────────────────────────────────
+  function switchTab(tab) {
+    ['chat','admin'].forEach(t => {
+      document.getElementById(`panel-${t}`).classList.toggle('active', t===tab);
+      document.getElementById(`tab-${t}`).classList.toggle('active', t===tab);
+    });
+    if (tab === 'admin') loadAdmin();
+  }
+
+  // ── Toast ──────────────────────────────────────────────────────────────────
+  let toastTimer;
+  function toast(msg, type='info') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = `show ${type}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.className = '', 3200);
+  }
+
+  // ── Auto-grow textarea ─────────────────────────────────────────────────────
+  function autoGrow(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  }
+
+  function fillInput(text) {
+    document.getElementById('user-input').value = text;
+    document.getElementById('user-input').focus();
+    autoGrow(document.getElementById('user-input'));
+  }
+
+  // ── Append message bubble ──────────────────────────────────────────────────
+  function appendMsg(role, content, extra='') {
+    const wrap = document.getElementById('messages');
+    document.getElementById('welcome')?.remove();
+
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    div.innerHTML = `
+      <div class="avatar ${role}">${role==='user'?'👤':'🤖'}</div>
+      <div>
+        <div class="bubble">${escHtml(content)}${extra}</div>
+      </div>`;
+    wrap.appendChild(div);
+    wrap.scrollTop = wrap.scrollHeight;
+    return div;
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function showTyping() {
+    const wrap = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg bot'; div.id = 'typing-indicator';
+    div.innerHTML = `<div class="avatar bot">🤖</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+    wrap.appendChild(div);
+    wrap.scrollTop = wrap.scrollHeight;
+  }
+
+  function hideTyping() {
+    document.getElementById('typing-indicator')?.remove();
+  }
+
+  function statusBadge(status) {
+    const map = {
+      awaiting_approval: ['waiting','⏳ Awaiting Admin Approval'],
+      approved:          ['approved','✅ Approved'],
+      rejected:          ['rejected','❌ Rejected'],
+      completed:         ['completed','🚀 Completed'],
+    };
+    const [cls, label] = map[status] || ['waiting', status];
+    return `<br><span class="badge ${cls}">${label}</span>`;
+  }
+
+  // ── Send message ───────────────────────────────────────────────────────────
+  async function sendMessage() {
+    const input = document.getElementById('user-input');
+    const msg   = input.value.trim();
+    if (!msg) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('send-btn').disabled = true;
+
+    appendMsg('user', msg);
+    showTyping();
+
+    try {
+      const res  = await fetch('/api/chat', {
+        method:  'POST',
+        headers: {'Content-Type':'application/json'},
+        body:    JSON.stringify({message: msg}),
+      });
+      const data = await res.json();
+      hideTyping();
+
+      if (!res.ok) {
+        appendMsg('bot', `Error: ${data.detail || 'Unknown error'}`);
+        return;
+      }
+
+      const threadId = data.thread_id;
+      const msgs     = data.messages || [];
+      const combined = msgs.join('\n');
+
+      appendMsg('bot', combined || 'Request submitted.',
+        statusBadge(data.status) +
+        `<div class="thread-id">Thread #${threadId.slice(0,8).toUpperCase()}</div>`
+      );
+
+      // Start polling this thread
+      if (data.status === 'awaiting_approval') {
+        startPolling(threadId);
+        toast('📧 Admin notified — waiting for approval', 'info');
+        updatePendingBadge();
+      }
+
+    } catch (err) {
+      hideTyping();
+      appendMsg('bot', `Network error: ${err.message}`);
+    } finally {
+      document.getElementById('send-btn').disabled = false;
+    }
+  }
+
+  // ── Polling ────────────────────────────────────────────────────────────────
+  function startPolling(threadId) {
+    if (activeThreads[threadId]?.polling) return;
+    activeThreads[threadId] = { status: 'awaiting_approval', polling: true };
+
+    const interval = setInterval(async () => {
+      try {
+        const res  = await fetch(`/api/status/${threadId}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const prev = activeThreads[threadId]?.status;
+
+        if (data.status !== prev) {
+          activeThreads[threadId].status = data.status;
+          handleStatusChange(threadId, data);
+          updatePendingBadge();
+
+          if (['completed','rejected','failed'].includes(data.status)) {
+            clearInterval(interval);
+            activeThreads[threadId].polling = false;
+          }
+        }
+      } catch { /* ignore */ }
+    }, 3000);
+
+    activeThreads[threadId].interval = interval;
+  }
+
+  function handleStatusChange(threadId, data) {
+    if (data.status === 'completed') {
+      const result = data.execution_result || 'Task completed.';
+      appendMsg('bot',
+        `✅ APPROVED & EXECUTED\n\n${result}`,
+        statusBadge('completed') +
+        `<div class="thread-id">Thread #${threadId.slice(0,8).toUpperCase()}</div>`
+      );
+      toast('🚀 Task executed successfully!', 'ok');
+    } else if (data.status === 'rejected') {
+      appendMsg('bot',
+        `Request REJECTED\nReason: ${data.admin_note || 'No reason given'}`,
+        statusBadge('rejected') +
+        `<div class="thread-id">Thread #${threadId.slice(0,8).toUpperCase()}</div>`
+      );
+      toast('❌ Request rejected by admin', 'err');
+    }
+  }
+
+  // ── Admin dashboard ────────────────────────────────────────────────────────
+  async function loadAdmin() {
+    const [pendingRes, allRes] = await Promise.all([
+      fetch('/api/admin/pending'),
+      fetch('/api/admin/all'),
+    ]);
+    const pending = await pendingRes.json();
+    const all     = await allRes.json();
+
+    const pList  = document.getElementById('pending-list');
+    const aList  = document.getElementById('all-list');
+
+    // Stats
+    const completed = all.threads.filter(t => t.status === 'completed').length;
+    document.getElementById('s-pending').textContent   = pending.count;
+    document.getElementById('s-total').textContent     = all.count;
+    document.getElementById('s-completed').textContent = completed;
+
+    // Pending list
+    if (pending.pending.length === 0) {
+      pList.innerHTML = `<div class="empty-state"><div class="emoji">✅</div>No pending approvals</div>`;
+    } else {
+      pList.innerHTML = pending.pending.map(t => renderCard(t)).join('');
+    }
+
+    // All threads
+    if (all.threads.length === 0) {
+      aList.innerHTML = `<div class="empty-state"><div class="emoji">📭</div>No threads yet</div>`;
+    } else {
+      aList.innerHTML = all.threads.map(t => `
+        <div class="thread-row">
+          <span class="thread-status s-${t.status?.replace('_awaiting_approval','awaiting')?.replace('awaiting_approval','awaiting')}">${t.status}</span>
+          <span style="font-family:var(--mono);color:var(--accent);font-size:12px">#${(t.thread_id||'').slice(0,8).toUpperCase()}</span>
+          <span style="flex:1;font-size:13px;color:var(--muted)">${escHtml((t.user_request||'').slice(0,60))}...</span>
+          <span style="font-size:11px;color:var(--muted);font-family:var(--mono)">${(t.last_node||'').replace('_',' ')}</span>
+        </div>`).join('');
+    }
+
+    updatePendingBadge(pending.count);
+  }
+
+  function renderCard(t) {
+    const tid = t.thread_id || '';
+    return `
+    <div class="request-card" id="card-${tid.slice(0,8)}">
+      <div class="card-header">
+        <span class="card-id">#${tid.slice(0,8).toUpperCase()}</span>
+        <span class="card-time">${(t.request_node_completed_at||t.snapshot_updated_at||'').slice(0,19).replace('T',' ')}</span>
+      </div>
+      <div class="card-request">${escHtml(t.user_request||'')}</div>
+      <div class="card-actions">
+        <input class="note-input" id="note-${tid.slice(0,8)}" placeholder="Admin note (optional)…" />
+        <button class="btn btn-approve" onclick="adminAction('${tid}','approve')">✅ Approve</button>
+        <button class="btn btn-reject"  onclick="adminAction('${tid}','reject')">❌ Reject</button>
+      </div>
+    </div>`;
+  }
+
+  async function adminAction(threadId, action) {
+    const shortId = threadId.slice(0,8);
+    const note    = document.getElementById(`note-${shortId}`)?.value || '';
+
+    const card = document.getElementById(`card-${shortId}`);
+    if (card) card.style.opacity = '.5';
+
+    try {
+      const res = await fetch(`/api/admin/${action}/${threadId}`, {
+        method:  'POST',
+        headers: {'Content-Type':'application/json'},
+        body:    JSON.stringify({note: note || (action==='approve' ? 'Approved ✅' : 'Rejected ❌')}),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        toast(`${action==='approve'?'✅ Approved':'❌ Rejected'}: #${shortId.toUpperCase()}`,
+              action==='approve' ? 'ok' : 'err');
+        setTimeout(loadAdmin, 600);
+      } else {
+        toast(`Error: ${data.detail}`, 'err');
+        if (card) card.style.opacity = '1';
+      }
+    } catch (err) {
+      toast(`Network error: ${err.message}`, 'err');
+      if (card) card.style.opacity = '1';
+    }
+  }
+
+  function updatePendingBadge(count) {
+    const badge = document.getElementById('pending-badge');
+    if (count === undefined) {
+      fetch('/api/admin/pending').then(r=>r.json()).then(d=>{
+        badge.textContent = d.count;
+        badge.style.display = d.count > 0 ? 'inline' : 'none';
+      }).catch(()=>{});
+    } else {
+      badge.textContent = count;
+      badge.style.display = count > 0 ? 'inline' : 'none';
+    }
+  }
+
+  // ── Init ───────────────────────────────────────────────────────────────────
+  updatePendingBadge();
+  setInterval(updatePendingBadge, 10000); // refresh badge every 10s
+</script>
+</body>
+</html>

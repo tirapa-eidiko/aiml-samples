@@ -1,0 +1,15 @@
+{
+  "status": "completed",
+  "user_request": "I wanna deploy an application to production raise a request",
+  "email_sent": true,
+  "created_at": "2026-05-16T19:53:10.960341",
+  "request_node_completed_at": "2026-05-16T19:53:10.963345",
+  "last_node": "execute_node",
+  "approve_url": "http://localhost:8014/api/admin/approve/d278e52d-abff-4055-8011-7ea2a07709e4",
+  "reject_url": "http://localhost:8014/api/admin/reject/d278e52d-abff-4055-8011-7ea2a07709e4",
+  "thread_id": "d278e52d-abff-4055-8011-7ea2a07709e4",
+  "snapshot_updated_at": "2026-05-16T19:53:35.731025",
+  "admin_note": "Approved \u2705",
+  "execution_result": "# Production Deployment Request\n\nI'll help you create a production deployment request. To ensure a smooth and safe deployment, I need to gather some important information:\n\n## Required Information\n\n### 1. **Application Details**\n- Application name:\n- Application version/build number:\n- Current environment (staging/UAT):\n\n### 2. **Deployment Specifics**\n- Target production environment:\n- Deployment date and time (preferred):\n- Deployment window duration:\n- Rollback plan (if deployment fails):\n\n### 3. **Technical Details**\n- Components to be deployed:\n- Dependencies or related services:\n- Database changes required (Yes/No):\n- Configuration changes needed:\n\n### 4. **Testing & Validation**\n- Pre-deployment testing completed (Yes/No):\n- Test results status:\n- UAT sign-off received (Yes/No):\n- Smoke test plan for post-deployment:\n\n### 5. **Impact Assessment**\n- Expected downtime:\n- Affected users/systems:\n- Business impact level (Low/Medium/High/Critical):\n\n### 6. **Approvals & Stakeholders**\n- Business owner:\n- Technical lead:\n- Required approvers:\n\n### 7. **Communication Plan**\n- Notification to users required (Yes/No):\n- Communication template (if applicable):\n\n---\n\n**Please provide the above information, and I'll create a comprehensive production deployment request with all necessary details, risk assessments, and execution steps.**\n\nWould you like me to provide a template form you can fill out, or would you prefer to provide the information in a conversational manner?",
+  "completed_at": "2026-05-16T19:53:25.550596"
+}

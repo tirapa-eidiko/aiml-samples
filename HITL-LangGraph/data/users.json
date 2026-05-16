@@ -1,0 +1,11 @@
+{
+  "tirapa": {
+    "username": "tirapa",
+    "email": "tirapareddy.tondapu@eidiko.com",
+    "full_name": "Tirapa Reddy Tondapu",
+    "password_hash": "5491d3bc110b84a0bf27db4fd2353b9f8e762e79683507512b7f6fca5182ac9e",
+    "salt": "7c170da845fe0f6a0c52279ecb5d48df",
+    "role": "user",
+    "created_at": "2026-05-16T19:46:55.346848"
+  }
+}

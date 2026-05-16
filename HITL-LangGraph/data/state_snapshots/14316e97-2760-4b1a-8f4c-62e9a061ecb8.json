@@ -1,0 +1,15 @@
+{
+  "status": "completed",
+  "user_request": "Deploy an application to production",
+  "email_sent": true,
+  "created_at": "2026-05-16T19:25:59.600518",
+  "request_node_completed_at": "2026-05-16T19:25:59.690473",
+  "last_node": "execute_node",
+  "approve_url": "http://localhost:8014/api/admin/approve/14316e97-2760-4b1a-8f4c-62e9a061ecb8",
+  "reject_url": "http://localhost:8014/api/admin/reject/14316e97-2760-4b1a-8f4c-62e9a061ecb8",
+  "thread_id": "14316e97-2760-4b1a-8f4c-62e9a061ecb8",
+  "snapshot_updated_at": "2026-05-16T19:26:17.038531",
+  "admin_note": "Approved via email link \u2705",
+  "execution_result": "Task executed successfully!\n\n  Request : Deploy an application to production\n  Approved: Approved via email link \u2705\n  Node    : execute_node\n  Time    : 2026-05-16T19:26:17.038531",
+  "completed_at": "2026-05-16T19:26:17.038531"
+}
